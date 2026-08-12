@@ -24,6 +24,7 @@ CREATE TABLE "execution_data" (
 | executionId | INT |  | false |  | [execution_entity](execution_entity.md) |  |
 | workflowData | TEXT |  | false |  |  |  |
 | workflowVersionId | VARCHAR(36) |  | true |  |  |  |
+| workflowVersionId | varchar(36) |  | true |  |  |  |
 
 ## Constraints
 

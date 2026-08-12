@@ -1,14 +1,13 @@
-import { Column, Entity, Index, OneToMany } from '@n8n/typeorm';
-import { IsObject, IsString, Length } from 'class-validator';
+import { Column, Entity, Index, OneToMany, PrimaryGeneratedColumn } from '@n8n/typeorm';
+import { IsArray, IsObject, IsString, Length } from 'class-validator';
 
-import { WithTimestampsAndStringId } from './abstract-entity';
 import type { SharedCredentials } from './shared-credentials';
-import type { ICredentialsDb } from './types-db';
-
-export type CredentialUsageScope = 'project' | 'instance';
 
 @Entity()
-export class CredentialsEntity extends WithTimestampsAndStringId implements ICredentialsDb {
+export class CredentialsEntity {
+	@PrimaryGeneratedColumn()
+	id: string;
+
 	@Column({ length: 128 })
 	@IsString({ message: 'Credential `name` must be of type string.' })
 	@Length(3, 128, {
@@ -30,44 +29,13 @@ export class CredentialsEntity extends WithTimestampsAndStringId implements ICre
 	@OneToMany('SharedCredentials', 'credentials')
 	shared: SharedCredentials[];
 
-	/**
-	 * Whether the credential is managed by n8n. We currently use this flag
-	 * to provide OpenAI free credits on cloud. Managed credentials cannot be
-	 * edited by the user.
-	 */
-	@Column({ default: false })
+	@Column({
+		type: 'boolean',
+		default: false,
+	})
 	isManaged: boolean;
 
-	/**
-	 * Whether the credential is available for use by all users.
-	 */
-	@Column({ default: false })
-	isGlobal: boolean;
-
-	/**
-	 * Whether the credential can be dynamically resolved by a resolver.
-	 */
-	@Column({ default: false })
-	isResolvable: boolean;
-
-	/**
-	 * Whether the credential resolver should allow falling back to static credentials
-	 * if dynamic resolution fails.
-	 */
-	@Column({ default: false })
-	resolvableAllowFallback: boolean;
-
-	/**
-	 * ID of the dynamic credential resolver associated with this credential.
-	 */
-	@Column({ type: 'varchar', nullable: true })
-	resolverId: string | null;
-
-	@Column({ type: 'varchar', length: 16, default: 'project' })
-	usageScope: CredentialUsageScope;
-
-	toJSON() {
-		const { shared, ...rest } = this;
-		return rest;
-	}
+	@Column({ type: 'varchar', length: 255, nullable: true })
+	@IsString({ message: 'Credential `externalId` must be of type string.' })
+	externalId: string | null;
 }

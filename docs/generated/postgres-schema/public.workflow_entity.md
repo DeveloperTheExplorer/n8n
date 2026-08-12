@@ -17,6 +17,7 @@
 | nodes | json |  | false |  |  |  |
 | parentFolderId | varchar(36) | NULL::character varying | true |  | [public.folder](public.folder.md) |  |
 | pinData | json |  | true |  |  |  |
+| retryPolicy | text |  | true |  |  |  |
 | settings | json |  | true |  |  |  |
 | sourceWorkflowId | varchar |  | true |  |  |  |
 | staticData | json |  | true |  |  |  |

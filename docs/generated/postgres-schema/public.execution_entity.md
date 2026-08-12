@@ -28,7 +28,7 @@
 
 | Name | Type | Definition |
 | ---- | ---- | ---------- |
-| CHK_execution_entity_storedAt | CHECK | CHECK ((("storedAt")::text = ANY ((ARRAY['db'::character varying, 'fs'::character varying, 's3'::character varying, 'az'::character varying])::text[]))) |
+| CHK_execution_entity_storedAt | c | CHECK (("storedAt" = ANY (ARRAY['db'::text, 'fs'::text, 's3'::text, 'az'::text, 'gcs'::text]))) |
 | execution_entity_binaryDataSizeBytes_not_null | n | NOT NULL "binaryDataSizeBytes" |
 | execution_entity_createdAt_not_null | n | NOT NULL "createdAt" |
 | execution_entity_finished_not_null | n | NOT NULL finished |

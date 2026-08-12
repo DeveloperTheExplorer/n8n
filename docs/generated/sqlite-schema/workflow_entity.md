@@ -28,6 +28,7 @@ CREATE TABLE "workflow_entity" ("id" varchar(36) PRIMARY KEY NOT NULL, "name" va
 | nodes | TEXT |  | true |  |  |  |
 | parentFolderId | varchar(36) |  | true |  | [folder](folder.md) |  |
 | pinData | TEXT |  | true |  |  |  |
+| retryPolicy | TEXT |  | true |  |  |  |
 | settings | TEXT |  | true |  |  |  |
 | sourceWorkflowId | varchar |  | true |  |  |  |
 | staticData | TEXT |  | true |  |  |  |

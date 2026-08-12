@@ -135,4 +135,11 @@ export class WorkflowEntity extends WithTimestampsAndStringId implements IWorkfl
 	@Index()
 	@Column({ type: 'varchar', nullable: true })
 	sourceWorkflowId: string | null;
+
+	/**
+	 * Optional JSON retry policy configuration for the workflow.
+	 * Stored as text containing a serialized JSON object.
+	 */
+	@Column({ type: 'text', nullable: true })
+	retryPolicy: string | null;
 }

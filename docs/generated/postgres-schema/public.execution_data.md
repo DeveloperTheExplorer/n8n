@@ -8,6 +8,7 @@
 | executionId | integer |  | false |  | [public.execution_entity](public.execution_entity.md) |  |
 | workflowData | json |  | false |  |  |  |
 | workflowVersionId | varchar(36) |  | true |  |  |  |
+| workflowVersionId | character varying(36) |  | true |  |  |  |
 
 ## Constraints
 

@@ -1,73 +1,85 @@
-import type { AuthPrincipal } from '@n8n/permissions';
-import {
-	AfterLoad,
-	AfterUpdate,
-	BeforeUpdate,
-	Column,
-	Entity,
-	Index,
-	OneToMany,
-	PrimaryGeneratedColumn,
-	BeforeInsert,
-	JoinColumn,
-	ManyToOne,
-} from '@n8n/typeorm';
-import type { IUser, IUserSettings } from 'n8n-workflow';
+import { Column, Entity, Index, ManyToMany, OneToMany, PrimaryColumn } from '@n8n/typeorm';
+import { IsEmail, IsString, Length } from 'class-validator';
 
-import { JsonColumn, WithTimestamps } from './abstract-entity';
-import type { ApiKey } from './api-key';
 import type { AuthIdentity } from './auth-identity';
-import type { ProjectRelation } from './project-relation';
-import { Role } from './role';
 import type { SharedCredentials } from './shared-credentials';
 import type { SharedWorkflow } from './shared-workflow';
-import type { IPersonalizationSurveyAnswers } from './types-db';
-import { GLOBAL_OWNER_ROLE } from '../constants';
-import { isValidEmail } from '../utils/is-valid-email';
-import { lowerCaser, objectRetriever } from '../utils/transformers';
+import type { ProjectRelation } from './project-relation';
+import { WithTimestamps } from './abstract-entity';
+import { objectRetriever, jsonColumn } from '../utils/transformers';
+import type { IPersonalizationSurveyAnswers, IUserSettings } from './types';
+
+export type GlobalRole = 'global:owner' | 'global:admin' | 'global:member';
+export type AssignableRole = Exclude<GlobalRole, 'global:owner'>;
+
+const STATIC_SCOPE_MAP: Record<GlobalRole, string> = {
+	'global:owner': 'owner',
+	'global:admin': 'admin',
+	'global:member': 'member',
+};
 
 @Entity()
-export class User extends WithTimestamps implements IUser, AuthPrincipal {
-	@PrimaryGeneratedColumn('uuid')
+export class User extends WithTimestamps {
+	@PrimaryColumn('uuid')
 	id: string;
 
-	@Column({
-		length: 254,
-		nullable: true,
-		transformer: lowerCaser,
-	})
+	@Column({ type: 'varchar', length: 254, nullable: true })
 	@Index({ unique: true })
+	@IsEmail()
 	email: string;
 
-	@Column({ length: 32, nullable: true })
+	@Column({ type: 'varchar', length: 32, nullable: true })
+	@IsString({ message: 'First name must be of type string.' })
+	@Length(1, 32, { message: 'First name must be $constraint1 to $constraint2 characters long.' })
 	firstName: string;
 
-	@Column({ length: 32, nullable: true })
+	@Column({ type: 'varchar', length: 32, nullable: true })
+	@IsString({ message: 'Last name must be of type string.' })
+	@Length(1, 32, { message: 'Last name must be $constraint1 to $constraint2 characters long.' })
 	lastName: string;
 
-	@Column({ type: String, nullable: true })
-	password: string | null;
+	@Column({ type: 'varchar', nullable: true })
+	password: string;
 
-	@JsonColumn({
+	@Column({
+		type: 'json',
 		nullable: true,
 		transformer: objectRetriever,
 	})
 	personalizationAnswers: IPersonalizationSurveyAnswers | null;
 
-	@JsonColumn({ nullable: true })
+	@Column(jsonColumn({
+		name: 'settings',
+		nullable: true,
+		default: { isOnboarded: false },
+	}))
 	settings: IUserSettings | null;
 
-	@ManyToOne(() => Role)
-	@JoinColumn({ name: 'roleSlug', referencedColumnName: 'slug' })
-	role: Role;
+	@Column({ type: 'varchar', nullable: true })
+	apiKey: string;
+
+	@Column({ type: 'varchar', length: 20, default: 'global:member' })
+	role: GlobalRole;
+
+	@Column({ type: 'varchar', nullable: true })
+	mfaSecret: string | null;
+
+	@Column({ type: 'simple-array', default: '', nullable: false })
+	mfaRecoveryCodes: string[];
+
+	@Column({ type: 'boolean', default: false })
+	mfaEnabled: boolean;
+
+	@Column({ type: 'boolean', default: false })
+	disabled: boolean;
+
+	@Column({ type: 'timestamp', nullable: true })
+	lastSeenAt: Date | null;
 
 	@OneToMany('AuthIdentity', 'user')
 	authIdentities: AuthIdentity[];
 
-	@OneToMany('ApiKey', 'user')
-	apiKeys: ApiKey[];
-
-	@OneToMany('SharedWorkflow', 'user')
+	@ManyToMany('SharedWorkflow', 'users')
 	sharedWorkflows: SharedWorkflow[];
 
 	@OneToMany('SharedCredentials', 'user')
@@ -76,68 +88,20 @@ export class User extends WithTimestamps implements IUser, AuthPrincipal {
 	@OneToMany('ProjectRelation', 'user')
 	projectRelations: ProjectRelation[];
 
-	@Column({ type: Boolean, default: false })
-	disabled: boolean;
-
-	@BeforeInsert()
-	@BeforeUpdate()
-	preUpsertHook(): void {
-		this.email = this.email?.toLowerCase() ?? null;
-
-		// Validate email if present (including empty strings)
-		if (this.email !== null && this.email !== undefined) {
-			const result = isValidEmail(this.email);
-			if (!result) {
-				throw new Error(`Cannot save user <${this.email}>: Provided email is invalid`);
-			}
-		}
+	get globalScopes() {
+		return STATIC_SCOPE_MAP[this.role];
 	}
 
-	@Column({ type: Boolean, default: false })
-	mfaEnabled: boolean;
+	get isPending(): boolean {
+		return this.password === null;
+	}
 
-	@Column({ type: String, nullable: true })
-	mfaSecret?: string | null;
-
-	@Column({ type: 'simple-array', default: '' })
-	mfaRecoveryCodes: string[];
-
-	@Column({ type: 'date', nullable: true })
-	lastActiveAt?: Date | null;
-
-	/**
-	 * Whether the user is pending setup completion.
-	 */
-	isPending: boolean;
-
-	@AfterLoad()
-	@AfterUpdate()
-	computeIsPending(): void {
-		const hasExternalAuthIdentity =
-			this.authIdentities?.some((identity) => identity.providerType !== 'email') ?? false;
-		this.isPending =
-			this.password === null &&
-			!hasExternalAuthIdentity &&
-			this.role?.slug !== GLOBAL_OWNER_ROLE.slug;
+	get isOwner(): boolean {
+		return this.role === 'global:owner';
 	}
 
 	toJSON() {
-		const { password, mfaSecret, mfaRecoveryCodes, ...rest } = this;
+		const { password, apiKey, mfaSecret, mfaRecoveryCodes, ...rest } = this;
 		return rest;
-	}
-
-	createPersonalProjectName() {
-		if (this.firstName && this.lastName && this.email) {
-			return `${this.firstName} ${this.lastName} <${this.email}>`;
-		} else if (this.email) {
-			return `<${this.email}>`;
-		} else {
-			return 'Unnamed Project';
-		}
-	}
-
-	toIUser(): IUser {
-		const { id, email, firstName, lastName } = this;
-		return { id, email, firstName, lastName };
 	}
 }

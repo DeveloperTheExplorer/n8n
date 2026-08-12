@@ -34,6 +34,9 @@ export class Project extends WithTimestampsAndStringId {
 	@Column({ type: 'json', nullable: false, default: '[]' })
 	customTelemetryTags: Array<{ key: string; value: string }>;
 
+	@Column({ type: 'varchar', length: 64, nullable: true })
+	defaultTimezone: string | null;
+
 	@OneToMany('ProjectRelation', 'project')
 	projectRelations: ProjectRelation[];
 

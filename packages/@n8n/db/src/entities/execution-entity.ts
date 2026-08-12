@@ -20,7 +20,7 @@ import type { ExecutionMetadata } from './execution-metadata';
 import { WorkflowEntity } from './workflow-entity';
 import { bigintStringToNumber, idStringifier } from '../utils/transformers';
 
-export type ExecutionDataStorageLocation = 'db' | 'fs' | 's3' | 'az';
+export type ExecutionDataStorageLocation = 'db' | 'fs' | 's3' | 'az' | 'gc';
 
 @Entity()
 @Index(['workflowId', 'id'])
@@ -88,7 +88,7 @@ export class ExecutionEntity {
 	waitTill: Date | null;
 
 	/**
-	 * Where the execution data is stored at: 'db' (database), 'fs' (filesystem), or 's3'.
+	 * Where the execution data is stored at: 'db' (database), 'fs' (filesystem), 's3', 'az' (Azure), or 'gc' (Google Cloud).
 	 */
 	@Column({ type: 'varchar', length: 2, nullable: false, default: 'db' })
 	storedAt: ExecutionDataStorageLocation;

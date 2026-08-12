@@ -41,6 +41,7 @@ CREATE TABLE "execution_entity" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL
 | ---- | ---- | ---------- |
 | - | CHECK | CHECK ("storedAt" IN ('db', 'fs', 's3', 'az')) |
 | - (Foreign key ID: 0) | FOREIGN KEY | FOREIGN KEY (workflowId) REFERENCES workflow_entity (id) ON UPDATE NO ACTION ON DELETE CASCADE MATCH NONE |
+| CHK_execution_entity_storedAt | CHECK | CHECK (storedAt IN ('db', 'fs', 's3', 'az', 'gc')) |
 | id | PRIMARY KEY | PRIMARY KEY (id) |
 
 ## Indexes

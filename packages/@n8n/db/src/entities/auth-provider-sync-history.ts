@@ -3,6 +3,8 @@ import { Column, Entity, PrimaryGeneratedColumn } from '@n8n/typeorm';
 import { DateTimeColumn } from './abstract-entity';
 import { AuthProviderType, RunningMode, SyncStatus } from './types-db';
 
+export type SyncTriggeredBy = 'schedule' | 'ui' | 'api';
+
 @Entity()
 export class AuthProviderSyncHistory {
 	@PrimaryGeneratedColumn()
@@ -37,4 +39,7 @@ export class AuthProviderSyncHistory {
 
 	@Column()
 	error: string;
+
+	@Column({ type: 'varchar', length: 32, nullable: true })
+	triggeredBy?: SyncTriggeredBy;
 }

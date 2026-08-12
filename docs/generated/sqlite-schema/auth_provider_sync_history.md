@@ -17,7 +17,9 @@ CREATE TABLE "auth_provider_sync_history" (
 				"created" INTEGER NOT NULL,
 				"updated" INTEGER NOT NULL,
 				"disabled" INTEGER NOT NULL,
-				"error" TEXT
+				"error" TEXT,
+				"triggeredBy" VARCHAR(32),
+				CONSTRAINT "CHK_auth_provider_sync_history_triggeredBy" CHECK ("triggeredBy" IN ('schedule', 'ui', 'api'))
 			)
 ```
 
@@ -37,6 +39,7 @@ CREATE TABLE "auth_provider_sync_history" (
 | scanned | INTEGER |  | false |  |  |  |
 | startedAt | DATETIME |  | false |  |  |  |
 | status | TEXT |  | false |  |  |  |
+| triggeredBy | VARCHAR(32) |  | true |  |  |  |
 | updated | INTEGER |  | false |  |  |  |
 
 ## Constraints
@@ -44,6 +47,7 @@ CREATE TABLE "auth_provider_sync_history" (
 | Name | Type | Definition |
 | ---- | ---- | ---------- |
 | id | PRIMARY KEY | PRIMARY KEY (id) |
+| CHK_auth_provider_sync_history_triggeredBy | CHECK | CHECK ("triggeredBy" IN ('schedule', 'ui', 'api')) |
 
 ## Relations
 
@@ -62,6 +66,7 @@ erDiagram
   INTEGER scanned
   DATETIME startedAt
   TEXT status
+  VARCHAR_32_ triggeredBy
   INTEGER updated
 }
 ```

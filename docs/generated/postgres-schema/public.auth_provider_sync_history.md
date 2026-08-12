@@ -6,6 +6,7 @@
 | ---- | ---- | ------- | -------- | -------- | ------- | ------- |
 | created | integer |  | false |  |  |  |
 | disabled | integer |  | false |  |  |  |
+| durationMs | integer |  | true |  |  |  |
 | endedAt | timestamp(3) with time zone | CURRENT_TIMESTAMP | false |  |  |  |
 | error | text |  | true |  |  |  |
 | id | integer | nextval('auth_provider_sync_history_id_seq'::regclass) | false |  |  |  |

@@ -29,6 +29,7 @@ CREATE TABLE "auth_provider_sync_history" (
 | ---- | ---- | ------- | -------- | -------- | ------- | ------- |
 | created | INTEGER |  | false |  |  |  |
 | disabled | INTEGER |  | false |  |  |  |
+| durationMs | integer |  | true |  |  |  |
 | endedAt | DATETIME |  | false |  |  |  |
 | error | TEXT |  | true |  |  |  |
 | id | INTEGER |  | true |  |  |  |

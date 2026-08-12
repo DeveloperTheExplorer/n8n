@@ -14,6 +14,7 @@
 | scanned | integer |  | false |  |  |  |
 | startedAt | timestamp(3) with time zone | CURRENT_TIMESTAMP | false |  |  |  |
 | status | text |  | false |  |  |  |
+| triggeredBy | varchar(32) |  | true |  |  |  |
 | updated | integer |  | false |  |  |  |
 
 ## Constraints

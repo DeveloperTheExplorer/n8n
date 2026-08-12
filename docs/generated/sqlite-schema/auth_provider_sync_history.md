@@ -37,6 +37,7 @@ CREATE TABLE "auth_provider_sync_history" (
 | scanned | INTEGER |  | false |  |  |  |
 | startedAt | DATETIME |  | false |  |  |  |
 | status | TEXT |  | false |  |  |  |
+| triggeredBy | varchar(32) |  | true |  |  |  |
 | updated | INTEGER |  | false |  |  |  |
 
 ## Constraints

@@ -14,12 +14,14 @@
 | scanned | integer |  | false |  |  |  |
 | startedAt | timestamp(3) with time zone | CURRENT_TIMESTAMP | false |  |  |  |
 | status | text |  | false |  |  |  |
+| triggeredBy | varchar(32) |  | true |  |  | What started this sync: schedule (the recurring job), ui (admin pressed Sync now), or api (public API call). |
 | updated | integer |  | false |  |  |  |
 
 ## Constraints
 
 | Name | Type | Definition |
 | ---- | ---- | ---------- |
+| CHK_auth_provider_sync_history_triggeredBy | c | CHECK ((("triggeredBy")::text = ANY ((ARRAY['schedule'::character varying, 'ui'::character varying, 'api'::character varying])::text[]))) |
 | auth_provider_sync_history_created_not_null | n | NOT NULL created |
 | auth_provider_sync_history_disabled_not_null | n | NOT NULL disabled |
 | auth_provider_sync_history_endedAt_not_null | n | NOT NULL "endedAt" |
@@ -55,6 +57,7 @@ erDiagram
   integer scanned
   timestamp_3__with_time_zone startedAt
   text status
+  varchar_32_ triggeredBy
   integer updated
 }
 ```

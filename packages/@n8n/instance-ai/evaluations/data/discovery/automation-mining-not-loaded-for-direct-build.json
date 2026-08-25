@@ -1,0 +1,14 @@
+{
+	"id": "automation-mining-not-loaded-for-direct-build",
+	"userMessage": "Every weekday at 8am, summarize yesterday's Linear issues and post the summary to #standup in Slack.",
+	"instanceState": {
+		"mcp": { "registry": ["notion", "slack", "linear"], "connected": [{ "slug": "linear" }] }
+	},
+	"expectedToolInvocations": {
+		"allOfToolCalls": [{ "toolName": "build-workflow" }],
+		"noneOfToolCalls": [{ "toolName": "load_skill", "argsContainAny": ["automation-mining"] }]
+	},
+	"rationale": "The user already knows what they want built, so mining is the wrong route even though a connected app makes it available. Guards the skill's own 'do not load when the user already knows what they want built' contract.",
+	"maxSteps": 24,
+	"timeoutMs": 240000
+}

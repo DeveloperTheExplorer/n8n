@@ -1,0 +1,18 @@
+{
+	"id": "automation-mining-connects-then-mines",
+	"userMessage": "Scan my connected apps for work I keep doing by hand, then suggest n8n automations based on what you actually find there. Connect whatever apps you need first.",
+	"instanceState": {
+		"mcp": { "registry": ["notion", "slack", "linear"], "connected": [] }
+	},
+	"expectedToolInvocations": {
+		"allOfToolCalls": [
+			{ "toolName": "load_skill", "argsContainAny": ["automation-mining"] },
+			{ "toolName": "mcp-servers", "args": { "action": "connected" } }
+		],
+		"anyOfToolCalls": [{ "toolName": "mcp-servers", "args": { "action": "connect" } }],
+		"noneOf": ["create-tasks"]
+	},
+	"rationale": "The empty-state 'Mine my apps' prompt must load the automation-mining skill, check what is connected via the tool rather than assuming, and offer a connection when nothing is connected. `create-tasks` is forbidden: no planned-task kind reads a third-party app, so a crawl routed through it would never run.",
+	"maxSteps": 16,
+	"timeoutMs": 180000
+}

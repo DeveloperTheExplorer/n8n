@@ -47,6 +47,29 @@ describe('Instance AI runtime skills', () => {
 		expect(skill).not.toMatch(/import \{\n(?:[^\n]*\n)*?\s*sticky,/);
 	});
 
+	it('loads the bundled automation-mining skill', () => {
+		const source = loadInstanceAiRuntimeSkillSource();
+		const mining = source.registry.skills.find((skill) => skill.name === 'automation-mining');
+
+		expect(mining).toMatchObject({
+			name: 'automation-mining',
+			recommendedTools: ['mcp-servers', 'data-tables', 'ask-user', 'build-workflow', 'workflows'],
+		});
+		expect(mining?.description).toContain('Load when the user asks to scan, mine');
+	});
+
+	// Sub-agents get no MCP tools and `create-tasks` only schedules
+	// build-workflow/checkpoint kinds, so neither can carry the crawl.
+	it('keeps the mining crawl in the orchestrator turn', async () => {
+		const source = loadInstanceAiRuntimeSkillSource();
+		const loaded = await source.loadSkill('automation-mining');
+
+		expect(loaded?.instructions).toContain('Sub-agents do not receive MCP tools');
+		expect(loaded?.instructions).toContain(
+			'`create-tasks` only schedules workflow builds and checkpoints',
+		);
+	});
+
 	it('loads the bundled credential-recipe-research skill', () => {
 		const source = loadInstanceAiRuntimeSkillSource();
 		const recipeResearch = source.registry.skills.find(

@@ -7,6 +7,10 @@ import { INSTANCE_AI_EMPTY_STATE_SUGGESTIONS as suggestions } from '../emptyStat
 
 const renderComponent = createComponentRenderer(InstanceAiPromptSuggestions);
 
+/** Top-level position is 1-indexed over the catalog, so it shifts whenever a pill is added. */
+const quickExamplesPosition =
+	suggestions.findIndex((suggestion) => suggestion.id === 'quick-examples') + 1;
+
 describe('InstanceAiPromptSuggestions', () => {
 	it('emits preview changes for prompt pills and quick-example rows', async () => {
 		const { emitted, getByTestId } = renderComponent({
@@ -49,7 +53,7 @@ describe('InstanceAiPromptSuggestions', () => {
 		expect(emitted()['quick-examples-opened']?.[0]).toEqual([
 			{
 				suggestionId: 'quick-examples',
-				position: 4,
+				position: quickExamplesPosition,
 			},
 		]);
 

@@ -214,12 +214,13 @@ describe('InstanceAiInput', () => {
 				{ id: 'build-workflow', type: 'prompt' },
 				{ id: 'build-agent', type: 'prompt' },
 				{ id: 'find-automation-ideas', type: 'prompt' },
+				{ id: 'mine-automations', type: 'prompt' },
 				{ id: 'quick-examples', type: 'menu' },
 			],
 		);
 	});
 
-	it('renders the four empty-state suggestions when the textarea is empty', () => {
+	it('renders every empty-state suggestion when the textarea is empty', () => {
 		const { getByTestId } = renderComponent({
 			props: {
 				isStreaming: false,
@@ -233,6 +234,9 @@ describe('InstanceAiInput', () => {
 		expect(getByTestId('instance-ai-suggestion-build-agent')).toHaveTextContent('Build an agent');
 		expect(getByTestId('instance-ai-suggestion-find-automation-ideas')).toHaveTextContent(
 			'Find inspiration',
+		);
+		expect(getByTestId('instance-ai-suggestion-mine-automations')).toHaveTextContent(
+			'Mine my apps',
 		);
 		expect(getByTestId('instance-ai-suggestion-quick-examples')).toHaveTextContent(
 			'Quick examples',
@@ -1041,7 +1045,7 @@ describe('InstanceAiInput', () => {
 			thread_id: 'thread-1',
 			suggestion_catalog_version: 'v1',
 			suggestion_id: 'quick-examples',
-			position: 4,
+			position: suggestions.findIndex((suggestion) => suggestion.id === 'quick-examples') + 1,
 		});
 	});
 

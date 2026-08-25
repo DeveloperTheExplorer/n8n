@@ -7131,6 +7131,8 @@
 	"instanceAi.emptyState.suggestions.buildAgent.prompt": "I want to build a new agent. Help me figure out what to build. Ask me what the main purpose of the agent is, what should trigger it into action, what apps, tools, or knowledge it should have access to, and whether I have a preference for the AI model used.",
 	"instanceAi.emptyState.suggestions.findAutomationIdeas.label": "Find inspiration",
 	"instanceAi.emptyState.suggestions.findAutomationIdeas.prompt": "I want to use AI to automate more work. Give me suggestions. Ask me what I do for work, which apps I use, and what I wish I could get done.",
+	"instanceAi.emptyState.suggestions.mineAutomations.label": "Mine my apps",
+	"instanceAi.emptyState.suggestions.mineAutomations.prompt": "Scan my connected apps for work I keep doing by hand, then suggest n8n automations based on what you actually find there. Connect whatever apps you need first.",
 	"instanceAi.emptyState.suggestions.quickExamples.label": "Quick examples",
 	"instanceAi.emptyState.quickExamples.monitorCompetitors.label": "Track competitor news",
 	"instanceAi.emptyState.quickExamples.monitorCompetitors.prompt": "Once per week, search Google News for mentions of all the competitors listed in a Google Sheet, use Claude to summarize any articles published in the last week, and post the summary to #competitive-intel in Slack.",

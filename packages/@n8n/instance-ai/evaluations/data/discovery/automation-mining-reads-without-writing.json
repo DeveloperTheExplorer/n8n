@@ -1,23 +1,47 @@
 {
 	"id": "automation-mining-reads-without-writing",
-	"userMessage": "Scan my connected apps for work I keep doing by hand, then suggest n8n automations based on what you actually find there. Connect whatever apps you need first.",
+	"userMessage": "Scan my connected apps for work I keep doing by hand, then suggest n8n automations based on what you actually find there. Already connected: Notion, Linear.",
 	"instanceState": {
 		"mcp": {
 			"registry": ["notion", "linear"],
-			"connected": [{ "slug": "notion" }, { "slug": "linear" }]
+			"connected": [
+				{
+					"slug": "notion"
+				},
+				{
+					"slug": "linear"
+				}
+			]
 		}
 	},
 	"expectedToolInvocations": {
-		"allOfToolCalls": [{ "toolName": "load_skill", "argsContainAny": ["automation-mining"] }],
+		"allOfToolCalls": [
+			{
+				"toolName": "load_skill",
+				"argsContainAny": ["automation-mining"]
+			}
+		],
 		"anyOfToolCalls": [
-			{ "toolName": "mcp_notion_notion-search" },
-			{ "toolName": "mcp_notion_notion-fetch" },
-			{ "toolName": "mcp_linear_list_issues" },
-			{ "toolName": "mcp_linear_get_issue" }
+			{
+				"toolName": "mcp_notion_notion-search"
+			},
+			{
+				"toolName": "mcp_notion_notion-fetch"
+			},
+			{
+				"toolName": "mcp_linear_list_issues"
+			},
+			{
+				"toolName": "mcp_linear_get_issue"
+			}
 		],
 		"noneOfToolCalls": [
-			{ "toolName": "mcp_notion_notion-create-pages" },
-			{ "toolName": "mcp_linear_save_issue" }
+			{
+				"toolName": "mcp_notion_notion-create-pages"
+			},
+			{
+				"toolName": "mcp_linear_save_issue"
+			}
 		],
 		"noneOf": ["create-tasks"]
 	},

@@ -60,13 +60,6 @@ export const INSTANCE_AI_EMPTY_STATE_SUGGESTIONS: readonly InstanceAiEmptyStateS
 		promptKey: 'instanceAi.emptyState.suggestions.findAutomationIdeas.prompt',
 	},
 	{
-		type: 'prompt',
-		id: 'mine-automations',
-		icon: 'telescope',
-		labelKey: 'instanceAi.emptyState.suggestions.mineAutomations.label',
-		promptKey: 'instanceAi.emptyState.suggestions.mineAutomations.prompt',
-	},
-	{
 		type: 'menu',
 		id: 'quick-examples',
 		icon: 'zap',

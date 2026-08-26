@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, provide, ref, watch, type Component } from 'vue';
+import { N8nButton } from '@n8n/design-system';
 import { useUIStore } from '@/app/stores/ui.store';
 import { useToast } from '@n8n/composables/useToast';
 import { i18n } from '@n8n/i18n';
@@ -25,6 +26,7 @@ import type { InstanceAiMcpConnection } from '../../instanceAiMcp.store';
 import { useInstanceAiMcpTelemetry } from '../../instanceAiMcp.telemetry';
 import { useInstanceAiSettingsStore } from '../../instanceAiSettings.store';
 import { useMcpServerConnect } from '../../composables/useMcpServerConnect';
+import { useAutomationMiningHandoff } from '../../composables/useAutomationMiningHandoff';
 import type {
 	InstanceAiMcpConnectionToolResponse,
 	McpRegistryServerResponse,
@@ -63,8 +65,24 @@ const { isFeatureEnabled: isMcpFeatureEnabled } = useInstanceAiMcpConnectionsExp
 const { isFeatureEnabled: isComputerUseFeatureEnabled } = useInstanceAiComputerUseExperiment();
 const { isFeatureEnabled: isBrowserUseFeatureEnabled } = useInstanceAiBrowserUseExperiment();
 
+function readModePayload(data: unknown): string | null {
+	if (data === null || typeof data !== 'object') return null;
+	const value = (data as Record<string, unknown>).mode;
+	return typeof value === 'string' ? value : null;
+}
+
+const modalState = computed(() => uiStore.modalsById[props.modalName] ?? null);
+
+/** Opened from the automation-mining CTA, so the list gets a submit footer. */
+const isMiningMode = computed(() => readModePayload(modalState.value?.data) === 'mining');
+
+/** Mining is its own entry point, so it carries neither the rollout flag nor the
+ *  admin settings object — the latter is only fetched for users who can manage
+ *  the instance, which would leave every other user with an empty app list. */
 const isMcpEnabled = computed(
-	() => isMcpFeatureEnabled.value && settingsStore.settings?.mcpAccessEnabled,
+	() =>
+		isMiningMode.value ||
+		(isMcpFeatureEnabled.value && Boolean(settingsStore.settings?.mcpAccessEnabled)),
 );
 const isComputerUseEnabled = computed(
 	() => isComputerUseFeatureEnabled.value && !settingsStore.isLocalGatewayDisabledByAdmin,
@@ -79,7 +97,6 @@ function readConnectionIdPayload(data: unknown): string | null {
 	return typeof value === 'string' ? value : null;
 }
 
-const modalState = computed(() => uiStore.modalsById[props.modalName] ?? null);
 const isCredentialModalOpen = computed(
 	() => uiStore.modalsById[CREDENTIAL_EDIT_MODAL_KEY]?.open === true,
 );
@@ -112,16 +129,38 @@ type McpToolMetadata = McpRegistryServerToolResponse | InstanceAiMcpConnectionTo
 
 const { connectServer, connectWithCredential, createCredentialAdapter } = useMcpServerConnect();
 
+const { requestMining } = useAutomationMiningHandoff();
+
+/** Titles rather than slugs: this list is handed to the agent as prose. */
+const connectedAppTitles = computed(() =>
+	(mcpStore.catalog ?? [])
+		.filter((server) => {
+			const connections = mcpStore.connectionsByServerSlug.get(server.slug) ?? [];
+			return connections.some((connection) => hasToolConnection(connection.status));
+		})
+		.map((server) => server.title),
+);
+
+function handleStartMining(): void {
+	requestMining(connectedAppTitles.value);
+	uiStore.closeModal(props.modalName);
+}
+
 /** Reveals the settings view of the server the user just connected */
 function showConnectedServer(connectionId: string | null): void {
 	if (connectionId) activeItemId.value = connectionId;
 }
 
-if (isMcpEnabled.value) {
-	void mcpStore.fetchCatalogLazy();
-	void mcpStore.fetchConnectionsLazy();
-	void credentialsStore.fetchAllCredentials();
-}
+watch(
+	isMcpEnabled,
+	(enabled) => {
+		if (!enabled) return;
+		void mcpStore.fetchCatalogLazy();
+		void mcpStore.fetchConnectionsLazy();
+		void credentialsStore.fetchAllCredentials();
+	},
+	{ immediate: true },
+);
 
 // Clear the state on close so the next open starts
 // fresh without every caller needing to pass `data: {}`
@@ -418,6 +457,23 @@ async function handleConnect(item: ToolConnectionItem) {
 			</template>
 			<McpDetailBody v-else-if="item.kind === 'mcp-server'" :item="item" />
 			<DefaultDetailBody v-else :item="item" />
+		</template>
+		<template v-if="isMiningMode && !detailItem" #footer>
+			<N8nButton
+				type="primary"
+				icon="telescope"
+				:disabled="connectedAppTitles.length === 0"
+				data-test-id="instance-ai-start-mining"
+				@click="handleStartMining"
+			>
+				{{
+					connectedAppTitles.length > 0
+						? i18n.baseText('instanceAi.mining.modal.startWithCount', {
+								interpolate: { count: connectedAppTitles.length },
+							})
+						: i18n.baseText('instanceAi.mining.modal.startEmpty')
+				}}
+			</N8nButton>
 		</template>
 		<template #settings-body="{ item, onSave, onDisconnect }">
 			<McpToolSettingsContent

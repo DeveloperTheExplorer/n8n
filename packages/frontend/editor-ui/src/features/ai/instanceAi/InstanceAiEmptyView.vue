@@ -18,6 +18,7 @@ import {
 	INSTANCE_AI_TEMPLATE_EXAMPLES_EXPERIMENT,
 } from '@/app/constants/experiments';
 import { INSTANCE_AI_TEMPLATE_EXAMPLES_EXPOSURE_EVENT } from '@/experiments/instanceAiTemplateExamples/constants';
+import { useUIStore } from '@/app/stores/ui.store';
 import { useSettingsStore } from '@n8n/stores/settings.store';
 import { useCloudPlanStore } from '@n8n/stores/cloudPlan.store';
 import { useInstanceAiStore } from './instanceAi.store';
@@ -26,6 +27,7 @@ import {
 	INSTANCE_AI_THREAD_VIEW,
 	INSTANCE_AI_PROJECT_ID_QUERY,
 	INSTANCE_AI_SOURCE_QUERY,
+	INSTANCE_AI_TOOLS_CONNECTION_MODAL_KEY,
 	isInstanceAiThreadSource,
 } from './constants';
 import { useCreditWarningBanner } from './composables/useCreditWarningBanner';
@@ -63,6 +65,8 @@ import {
 } from '@/experiments/instanceAiSplitEmptyState';
 import InstanceAiInput from './components/InstanceAiInput.vue';
 import InstanceAiEmptyState from './components/InstanceAiEmptyState.vue';
+import AutomationMiningCta from './components/AutomationMiningCta.vue';
+import { useAutomationMiningHandoff } from './composables/useAutomationMiningHandoff';
 import InstanceAiViewHeader from './components/InstanceAiViewHeader.vue';
 import WorkflowBuilderUnavailableNotice from './components/WorkflowBuilderUnavailableNotice.vue';
 import CreditWarningBanner from '@/features/ai/assistant/components/Agent/CreditWarningBanner.vue';
@@ -97,6 +101,7 @@ const INSTANCE_AI_PERSONALIZED_PROMPT_SUGGESTIONS_EXPOSURE_EVENT =
 	'Instance AI personalized prompt suggestions exposed';
 
 const store = useInstanceAiStore();
+const uiStore = useUIStore();
 const appSettingsStore = useSettingsStore();
 const cloudPlanStore = useCloudPlanStore();
 const projectsStore = useProjectsStore();
@@ -500,6 +505,33 @@ async function handleSubmit(message: string, attachments?: InstanceAiAttachment[
 	});
 }
 
+const { request: miningRequest, consumeRequest: consumeMiningRequest } =
+	useAutomationMiningHandoff();
+
+function handleStartAutomationMining() {
+	uiStore.openModalWithData({
+		name: INSTANCE_AI_TOOLS_CONNECTION_MODAL_KEY,
+		data: { mode: 'mining' },
+	});
+}
+
+/** The agent re-checks connections itself; naming them just saves it a round. */
+function buildMiningPrompt(connectedApps: string[]): string {
+	if (connectedApps.length === 0) {
+		return i18n.baseText('instanceAi.emptyState.mineAutomations.prompt');
+	}
+	return i18n.baseText('instanceAi.emptyState.mineAutomations.promptWithConnections', {
+		interpolate: { apps: connectedApps.join(', ') },
+	});
+}
+
+watch(miningRequest, (pending) => {
+	if (!pending) return;
+	const connectedApps = consumeMiningRequest();
+	if (!connectedApps) return;
+	void handleSubmit(buildMiningPrompt(connectedApps));
+});
+
 function handleShelfSuggestionSubmit(payload: {
 	promptKey: BaseTextKey;
 	suggestionId: string;
@@ -632,6 +664,10 @@ function handleShelfSuggestionInsert(payload: {
 						</template>
 					</InstanceAiInput>
 				</div>
+				<AutomationMiningCta
+					:disabled="isStartingThread || !settingsStore.isWorkflowBuilderAvailable"
+					@start="handleStartAutomationMining"
+				/>
 				<!-- Experiment cleanup: remove with InstanceAiTemplateExamplesExperiment -->
 				<TemplateExamplesCatalog
 					v-if="showTemplateExamples"

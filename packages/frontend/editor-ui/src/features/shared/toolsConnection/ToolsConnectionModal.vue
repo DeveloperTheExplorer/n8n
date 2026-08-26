@@ -387,10 +387,21 @@ function handleOpenChange(value: boolean) {
 				</div>
 			</template>
 		</div>
+		<div v-if="$slots.footer" :class="$style.footer">
+			<slot name="footer" />
+		</div>
 	</N8nDialog>
 </template>
 
 <style lang="scss" module>
+.footer {
+	display: flex;
+	justify-content: flex-end;
+	gap: var(--spacing--2xs);
+	padding: var(--spacing--sm) var(--spacing--md);
+	border-top: var(--border);
+}
+
 .body {
 	display: flex;
 	flex-direction: column;
